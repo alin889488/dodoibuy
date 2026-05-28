@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>dodo.i.buy 蝦皮社群推廣券生成器</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen p-6">
+  <div class="max-w-2xl mx-auto">
+    <div class="bg-white rounded-3xl shadow-xl p-8">
+      <h1 class="text-3xl font-bold mb-2">蝦皮社群推廣券生成器</h1>
+      <p class="text-gray-500 mb-8">
+        Affiliate ID：<span class="font-bold text-black">dodo.i.buy</span>
+      </p>
+
+      <div class="space-y-4">
+        <div>
+          <label class="block text-sm font-semibold mb-2">
+            貼上蝦皮商品網址
+          </label>
+          <textarea
+            id="shopeeLink"
+            class="w-full border rounded-2xl p-4 h-32"
+            placeholder="https://shopee.tw/..."
+          ></textarea>
+        </div>
+
+        <button
+          onclick="generateLink()"
+          class="w-full bg-black text-white py-4 rounded-2xl font-bold text-lg hover:opacity-90 transition"
+        >
+          生成分潤推廣連結
+        </button>
+      </div>
+
+      <div id="resultBox" class="hidden mt-8">
+        <div class="bg-gray-100 rounded-2xl p-4 break-all text-sm" id="finalLink"></div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+          <button
+            onclick="copyLink()"
+            class="border border-black py-3 rounded-2xl font-semibold"
+          >
+            複製分潤連結
+          </button>
+
+          <a
+            id="openLink"
+            href="#"
+            target="_blank"
+            class="bg-orange-500 text-white text-center py-3 rounded-2xl font-semibold"
+          >
+            開啟測試
+          </a>
+        </div>
+      </div>
+
+      <div class="mt-10 text-sm text-gray-500">
+        使用方式：
+        <ol class="list-decimal ml-5 mt-2 space-y-1">
+          <li>貼上任何蝦皮商品網址</li>
+          <li>按「生成分潤推廣連結」</li>
+          <li>複製後分享到 IG / Threads / LINE</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const affiliateId = "dodo.i.buy";
+
+    function generateLink() {
+      const input = document.getElementById("shopeeLink").value.trim();
+
+      if (!input) {
+        alert("請貼上蝦皮網址");
+        return;
+      }
+
+      let finalUrl = input;
+
+      if (input.includes("?")) {
+        finalUrl += `&aff_id=${affiliateId}`;
+      } else {
+        finalUrl += `?aff_id=${affiliateId}`;
+      }
+
+      document.getElementById("finalLink").innerText = finalUrl;
+      document.getElementById("openLink").href = finalUrl;
+      document.getElementById("resultBox").classList.remove("hidden");
+    }
+
+    function copyLink() {
+      const text = document.getElementById("finalLink").innerText;
+
+      navigator.clipboard.writeText(text);
+      alert("已複製分潤連結");
+    }
+  </script>
+</body>
+</html>
