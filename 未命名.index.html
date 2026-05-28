@@ -1,102 +1,105 @@
-<!DOCTYPE html>
-<html lang="zh-Hant">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>dodo.i.buy 蝦皮社群推廣券生成器</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-</head>
-<body class="bg-gray-100 min-h-screen p-6">
-  <div class="max-w-2xl mx-auto">
-    <div class="bg-white rounded-3xl shadow-xl p-8">
-      <h1 class="text-3xl font-bold mb-2">蝦皮社群推廣券生成器</h1>
-      <p class="text-gray-500 mb-8">
-        Affiliate ID：<span class="font-bold text-black">dodo.i.buy</span>
-      </p>
+import { useState } from 'react'
+import { Copy, Link2, ShoppingCart } from 'lucide-react'
 
-      <div class="space-y-4">
+const AFF_ID = 'dodo.i.buy'
+
+export default function Converter() {
+  const [input, setInput] = useState('')
+  const [result, setResult] = useState('')
+  const [copied, setCopied] = useState(false)
+
+  const convertLink = () => {
+    if (!input) return
+
+    try {
+      let url = input.trim()
+
+      // ❗避免已經有 aff_id 的情況
+      if (url.includes('aff_id=')) {
+        url = url.replace(/([?&])aff_id=[^&]*/g, '')
+      }
+
+      // 判斷要用 ? 還是 &
+      const separator = url.includes('?') ? '&' : '?'
+
+      const finalLink = `${url}${separator}aff_id=${AFF_ID}`
+
+      setResult(finalLink)
+
+    } catch (err) {
+      alert('網址格式錯誤')
+    }
+  }
+
+  const copyLink = async () => {
+    if (!result) return
+    await navigator.clipboard.writeText(result)
+
+    setCopied(true)
+    setTimeout(() => setCopied(false), 2000)
+  }
+
+  return (
+    <div>
+      <div className="space-y-4">
         <div>
-          <label class="block text-sm font-semibold mb-2">
+          <label className="block text-sm mb-2 text-neutral-300">
             貼上蝦皮商品網址
           </label>
+
           <textarea
-            id="shopeeLink"
-            class="w-full border rounded-2xl p-4 h-32"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
             placeholder="https://shopee.tw/..."
-          ></textarea>
+            className="w-full h-32 rounded-2xl bg-neutral-800 border border-neutral-700 p-4 outline-none focus:ring-2 focus:ring-white resize-none"
+          />
         </div>
 
         <button
-          onclick="generateLink()"
-          class="w-full bg-black text-white py-4 rounded-2xl font-bold text-lg hover:opacity-90 transition"
+          onClick={convertLink}
+          className="w-full bg-white text-black font-semibold rounded-2xl py-4 flex items-center justify-center gap-2 hover:opacity-90 transition"
         >
-          生成分潤推廣連結
+          <Link2 size={18} />
+          產生分潤連結
         </button>
       </div>
 
-      <div id="resultBox" class="hidden mt-8">
-        <div class="bg-gray-100 rounded-2xl p-4 break-all text-sm" id="finalLink"></div>
+      {result && (
+        <div className="mt-6 bg-neutral-800 rounded-2xl p-4 border border-neutral-700">
+          <div className="flex items-center gap-2 mb-3 text-sm text-neutral-300">
+            <ShoppingCart size={16} />
+            轉換完成
+          </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+          <div className="break-all text-sm bg-neutral-900 rounded-xl p-3 border border-neutral-700">
+            {result}
+          </div>
+
           <button
-            onclick="copyLink()"
-            class="border border-black py-3 rounded-2xl font-semibold"
+            onClick={copyLink}
+            className="mt-4 w-full bg-green-500 text-black font-semibold rounded-xl py-3 flex items-center justify-center gap-2 hover:opacity-90 transition"
           >
-            複製分潤連結
+            <Copy size={18} />
+            {copied ? '已複製' : '複製連結'}
           </button>
 
           <a
-            id="openLink"
-            href="#"
+            href={result}
             target="_blank"
-            class="bg-orange-500 text-white text-center py-3 rounded-2xl font-semibold"
+            rel="noreferrer"
+            className="mt-3 block text-center w-full bg-neutral-700 rounded-xl py-3 hover:bg-neutral-600 transition"
           >
-            開啟測試
+            開啟蝦皮
           </a>
         </div>
-      </div>
+      )}
 
-      <div class="mt-10 text-sm text-gray-500">
-        使用方式：
-        <ol class="list-decimal ml-5 mt-2 space-y-1">
-          <li>貼上任何蝦皮商品網址</li>
-          <li>按「生成分潤推廣連結」</li>
-          <li>複製後分享到 IG / Threads / LINE</li>
-        </ol>
+      <div className="mt-6 text-xs text-neutral-500 leading-6">
+        • 自動附加 affiliate 分潤參數<br />
+        • 保留原本商品參數<br />
+        • 防止重複 aff_id<br />
+        • 支援短網址 / 商品網址
       </div>
     </div>
-  </div>
-
-  <script>
-    const affiliateId = "dodo.i.buy";
-
-    function generateLink() {
-      const input = document.getElementById("shopeeLink").value.trim();
-
-      if (!input) {
-        alert("請貼上蝦皮網址");
-        return;
-      }
-
-      let finalUrl = input;
-
-      if (input.includes("?")) {
-        finalUrl += `&aff_id=${affiliateId}`;
-      } else {
-        finalUrl += `?aff_id=${affiliateId}`;
-      }
-
-      document.getElementById("finalLink").innerText = finalUrl;
-      document.getElementById("openLink").href = finalUrl;
-      document.getElementById("resultBox").classList.remove("hidden");
-    }
-
-    function copyLink() {
-      const text = document.getElementById("finalLink").innerText;
-
-      navigator.clipboard.writeText(text);
-      alert("已複製分潤連結");
-    }
-  </script>
-</body>
-</html>
+  )
+}
